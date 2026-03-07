@@ -173,8 +173,30 @@ if (isSupabaseConfigReady(SUPABASE_URL, SUPABASE_KEY)) {
 const C      = document.getElementById('c');
 const APP    = document.getElementById('appShell');
 const FS_BTN = document.getElementById('fsBtn');
+if (!C || !APP || !FS_BTN) {
+  throw new Error('Startup DOM lookup failed (canvas/appShell/fsBtn).');
+}
 const ctx    = C.getContext('2d');
+if (!ctx) {
+  throw new Error('Canvas 2D context initialization failed.');
+}
 console.log('startup: dom ready');
+
+function updateFullscreenButton() {
+  FS_BTN.textContent = document.fullscreenElement ? 'Exit Full Screen' : 'Full Screen';
+}
+
+FS_BTN.addEventListener('click', async () => {
+  try {
+    if (!document.fullscreenElement) await APP.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch (e) {
+    console.warn('Fullscreen request failed:', e);
+  }
+});
+
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+updateFullscreenButton();
 const VIEWPORT_SIZE = 1080;
 const W      = C.width  = VIEWPORT_SIZE;
 const H      = C.height = VIEWPORT_SIZE;
@@ -1173,20 +1195,6 @@ function canvasPointFromEvent(e) {
     y: (e.clientY - r.top) * (H / r.height),
   };
 }
-
-function updateFullscreenButton() {
-  FS_BTN.textContent = document.fullscreenElement ? 'Exit Full Screen' : 'Full Screen';
-}
-
-FS_BTN.addEventListener('click', async () => {
-  try {
-    if (!document.fullscreenElement) await APP.requestFullscreen();
-    else await document.exitFullscreen();
-  } catch (e) {}
-});
-
-document.addEventListener('fullscreenchange', updateFullscreenButton);
-updateFullscreenButton();
 
 function normKey(key) {
   return key.length === 1 ? key.toLowerCase() : key;
