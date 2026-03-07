@@ -95,9 +95,42 @@
 //  R             = start / restart
 // ================================================================
 
+function renderStartupFallback(message, detail = '') {
+  try {
+    const canvas = document.getElementById('c');
+    if (!canvas) return;
+    if (!canvas.width) canvas.width = 1080;
+    if (!canvas.height) canvas.height = 1080;
+    const c2 = canvas.getContext('2d');
+    if (!c2) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    c2.fillStyle = '#121218';
+    c2.fillRect(0, 0, w, h);
+    c2.fillStyle = '#ff4444';
+    c2.font = 'bold 42px monospace';
+    c2.textAlign = 'center';
+    c2.textBaseline = 'middle';
+    c2.fillText('STARTUP ERROR', w / 2, h / 2 - 70);
+    c2.fillStyle = '#e6e6e6';
+    c2.font = '18px monospace';
+    c2.fillText(message || 'Initialization failed.', w / 2, h / 2 - 18);
+    c2.fillStyle = '#b5b5b5';
+    c2.font = '14px monospace';
+    if (detail) c2.fillText(String(detail).slice(0, 96), w / 2, h / 2 + 20);
+    c2.fillText('Open Console (F12) for details', w / 2, h / 2 + 52);
+  } catch (e) {}
+}
+
+window.onerror = function onGlobalError(message, source, lineno, colno, error) {
+  console.error('window.onerror', { message, source, lineno, colno, error });
+  renderStartupFallback('A runtime error occurred.', `${message} @ ${lineno}:${colno}`);
+  return false;
+};
+
 // ── SUPABASE ─────────────────────────────────────────────────────
-const SUPABASE_URL = 'https://sqwehxefqziwzuynknne.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_rt1XImhCbbwZmaoSEBCgLA_nPDcWxlE';
+const SUPABASE_URL_RAW = 'https://sqwehxefqziwzuynknne.supabase.co';
+const SUPABASE_KEY_RAW = 'sb_publishable_rt1XImhCbbwZmaoSEBCgLA_nPDcWxlE';
 
 function normalizeSupabaseUrl(raw) {
   const v = String(raw || '').trim();
@@ -126,17 +159,22 @@ if (isSupabaseConfigReady(SUPABASE_URL, SUPABASE_KEY)) {
   try {
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     SUPABASE_READY = true;
+    console.log('startup: supabase init ok');
   } catch (e) {
     SUPABASE_READY = false;
     sb = null;
     console.warn('Supabase init failed. Running with local leaderboard only.', e);
+    console.log('startup: supabase init fallback');
   }
+} else {
+  console.log('startup: supabase init fallback');
 }
 
 const C      = document.getElementById('c');
 const APP    = document.getElementById('appShell');
 const FS_BTN = document.getElementById('fsBtn');
 const ctx    = C.getContext('2d');
+console.log('startup: dom ready');
 const VIEWPORT_SIZE = 1080;
 const W      = C.width  = VIEWPORT_SIZE;
 const H      = C.height = VIEWPORT_SIZE;
@@ -323,6 +361,10 @@ async function bootstrapHighScores() {
   leaderboardSyncInFlight = true;
   try {
     await loadHighScores();
+    console.log('startup: highscores loaded');
+  } catch (e) {
+    console.warn('Highscore bootstrap failed. Using local cache only.', e);
+    console.log('startup: highscores loaded');
   } finally {
     leaderboardSyncInFlight = false;
   }
@@ -1964,11 +2006,20 @@ function drawNameEntry() {
 // ── LOOP ─────────────────────────────────────────────────────────
 function loop() { frame++; update(); draw(); requestAnimationFrame(loop); }
 
-highScores = loadLocalHighScores();
-bootstrapHighScores();
+try {
+  highScores = loadLocalHighScores();
+  bootstrapHighScores().catch(e => {
+    console.warn('Highscore bootstrap rejected. Using local cache only.', e);
+    console.log('startup: highscores loaded');
+  });
 
-G = { phase: 'menu' };
-loop();
+  G = { phase: 'menu' };
+  console.log('startup: loop start');
+  loop();
+} catch (e) {
+  console.error('startup: fatal init error', e);
+  renderStartupFallback('Startup failed before loop.', e && e.message ? e.message : '');
+}
 </script>
 </body>
 </html>
