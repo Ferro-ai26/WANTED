@@ -1,0 +1,9 @@
+/WANTED-v*-Test.html
+/src/*.jpg
+node_modules/
+.env
+.env.*
+*.log
+.DS_Store
+supabase/.temp/
+supabase/.branches/

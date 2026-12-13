@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a1a">
+<title>WANTED 3.3 — Neon Night</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+  <linearGradient id="alloy" x2="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".16" stop-color="#eefcff"/><stop offset=".42" stop-color="#9de1ff"/><stop offset=".47" stop-color="#f8fcff"/>
+    <stop offset=".49" stop-color="#6871ab"/><stop offset=".54" stop-color="#9b99db"/><stop offset=".8" stop-color="#fff0ff"/><stop offset="1" stop-color="#fff"/>
+  </linearGradient>
+  <linearGradient id="shadow" x2="1" y2=".25"><stop stop-color="#0da9eb"/><stop offset=".45" stop-color="#4d70ff"/><stop offset="1" stop-color="#ff236a"/></linearGradient>
+  <path id="letters" fill-rule="evenodd" d="M0 0H31L39 77 56 16H78L94 77 102 0H133L114 117H81L67 67 52 117H19Z
+    M148 0H191L222 117H190L186 96H151L146 117H115ZM157 72H180L169 24Z
+    M224 0H256L288 60V0H318V117H287L254 56V117H224Z
+    M324 0H416V29H386V117H353V29H324Z
+    M422 0H508V26H454V46H501V70H454V91H509V117H422Z
+    M516 0H586L613 24V92L587 117H516ZM549 27V90H574L581 83V34L574 27Z"/>
+  <symbol id="logo" viewBox="0 0 682 156">
+    <g transform="translate(48 10) skewX(-14)" stroke-linejoin="round">
+      <use href="#letters" y="9" stroke="url(#shadow)" stroke-width="12" fill="url(#shadow)"/>
+      <use href="#letters" y="5" stroke="#140e39" stroke-width="11" fill="#140e39"/>
+      <use href="#letters" stroke="#090a25" stroke-width="8" fill="#10122d"/>
+      <use href="#letters" stroke="#f4fbff" stroke-width="2" fill="url(#alloy)"/>
+      <path fill="#14163c" d="M-4 29h28L-4 32ZM0 37h21L0 41ZM2 45h24L2 49ZM633 78h-37l37 4ZM635 87h-48l48 4Z"/>
+    </g>
+  </symbol>
+  <linearGradient id="sun"><stop stop-color="#d7ffff" stop-opacity="0"/><stop offset=".55" stop-color="#fff"/><stop offset=".61" stop-color="#fcffee"/><stop offset="1" stop-color="#ffeeff" stop-opacity="0"/></linearGradient>
+  <clipPath id="maskTitle"><use href="#letters" transform="translate(48 10) skewX(-14)"/></clipPath>
+</defs></svg>
+<main>
+<section id="home" aria-label="Main menu">
+  <div id="poster"></div><canvas id="rain" aria-hidden="true"></canvas>
+  <aside class="records"><i data-icon="trophy"></i><div>HIGH SCORE<strong id="record">0000000</strong></div><div>LEVELS CLEARED<strong id="recordLevel">00</strong></div></aside>
+  <div id="homeStack">
+    <h1 aria-label="WANTED — Neon Night"><svg viewBox="0 0 682 156"><use href="#logo"/><g clip-path="url(#maskTitle)"><rect class="flare" x="-180" width="150" height="156" fill="url(#sun)"/></g></svg>
+      <span class="subtitle">NEON NIGHT</span></h1>
+    <nav id="mainNav" aria-label="Menu">
+      <button data-action="play"><i data-icon="play"></i><span id="playText">PLAY</span></button>
+      <button data-action="scores"><i data-icon="trophy"></i>LEADERBOARDS</button>
+      <button data-action="help"><i data-icon="book"></i>HOW TO PLAY</button>
+      <button data-action="settings"><i data-icon="settings"></i>SETTINGS</button>
+      <button id="testSwitch" data-action="toggleTest" role="switch" aria-checked="false" hidden><i data-icon="test"></i>TEST MODE<span id="switchState">OFF</span></button>
+    </nav>
+  </div>
+  <div class="foot"><div><kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Confirm</div><span>V3.3 &nbsp; / &nbsp; DOWNTOWN INFERNO</span></div>
+</section>
+<section id="game" hidden>
+  <header>
+    <svg viewBox="0 0 682 156" aria-label="WANTED" id="smallLogo"><use href="#logo"/></svg>
+    <div class="stat" id="levelBox"><label id="level"></label><strong id="district"></strong></div>
+    <div class="stat"><label>SCORE</label><strong id="score"></strong></div>
+    <div class="stat personal"><label>BEST</label><strong id="best"></strong></div>
+    <div class="stat wallet"><label>WALLET</label><strong id="wallet">$0</strong></div>
+    <div class="stat gear"><label id="gearLabel">TAXI</label><div id="gears"></div></div>
+    <div class="stat wanted"><label id="pursuit">WANTED</label><strong id="stars"></strong></div>
+  </header>
+  <div id="field">
+    <canvas id="board" aria-label="City streets"></canvas>
+    <div id="demo" hidden>DEMO &nbsp; / &nbsp; PRESS ENTER TO PLAY</div>
+    <div id="notice" hidden></div>
+    <div id="unlock" role="status" hidden><strong></strong><span></span></div>
+    <div id="hotClock" hidden><span></span><b></b></div>
+    <div id="banner" hidden></div>
+  </div>
+  <footer>
+    <div class="stat health"><strong id="lives"></strong><label id="life"></label></div>
+    <div class="stat meter cash"><label><span id="cashLabel">CASH</span> <span id="amount"></span></label><div class="rail"><b id="cashBar"></b></div></div>
+    <div class="stat haul"><label>CASH LEFT</label><strong id="remaining"></strong></div>
+    <div class="stat combo"><label>COMBO</label><strong id="mult"></strong><b id="comboBar"></b></div>
+    <div class="stat meter heat"><label><span id="heatLabel">HOT</span> <span id="timer"></span></label><div class="rail"><b id="hotBar"></b></div></div>
+    <div class="stat" id="exitBox"><label id="exitLabel">GETAWAY</label><strong id="getaway"></strong></div>
+  </footer>
+</section>
+<section id="shop" hidden aria-label="Garage">
+  <div class="bay">
+    <div class="shopHead">
+      <svg viewBox="0 0 682 156" aria-label="WANTED"><use href="#logo"/></svg>
+      <b>GARAGE</b>
+      <div class="shopEarnings"><span id="shopLevel"></span><strong id="shopEarned"></strong></div>
+      <div class="shopWallet"><i data-icon="money"></i><div>WALLET<strong id="balance"></strong></div></div>
+    </div>
+    <div class="taxiPanel">
+      <div id="carScene">
+        <svg id="mods" viewBox="0 0 1672 940" aria-hidden="true"></svg>
+        <div class="carHeading"><span id="carTitle">STOCK TAXI</span><span id="shopHearts"></span></div>
+        <div id="upgradeToast" role="status"></div>
+        <div class="readout" id="specs"></div>
+      </div>
+      <div class="buyBox">
+        <div class="details"><small id="tier"></small><b id="partStat"></b><div id="change"></div></div>
+        <button data-action="buy" id="buy"></button>
+      </div>
+    </div>
+    <div class="partsPanel">
+      <div class="sectionName"><b id="listTitle">UPGRADES</b><button id="partsView" data-action="partsView" hidden></button><span id="built"></span></div>
+      <div id="catalog"></div>
+      <div class="hintShop" id="garageTip"></div>
+      <button id="advance" data-action="advance"></button>
+    </div>
+    <div class="shopFoot">
+      <div><kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Install <kbd>N</kbd> Next level</div>
+      <span id="runTotal"></span>
+      <button id="previewArrest" data-action="previewArrest" title="Preview arrest (P)" hidden>Preview arrest</button>
+      <button data-action="retire" id="garageExit">End run</button>
+    </div>
+  </div>
+</section>
+<section id="scene" hidden role="dialog" aria-modal="true" aria-labelledby="sceneTitle">
+  <div id="cinematic">
+    <div id="panorama"></div><div id="skyFire"></div>
+    <svg id="wreck" viewBox="0 0 1672 940" aria-hidden="true"></svg>
+    <canvas id="atmosphere" width="1672" height="940" aria-hidden="true"></canvas>
+    <div class="sceneTitle">
+      <div id="sceneLevel"></div>
+      <svg id="introLogo" viewBox="0 0 682 156" aria-label="Wanted"><use href="#logo"/></svg>
+      <h2 id="sceneTitle"></h2>
+      <div id="sceneSub"></div>
+    </div>
+    <div id="outcome">
+      <div id="tally"></div>
+      <div id="sceneControls">
+        <button id="skipScene" data-action="skipScene"></button>
+        <div id="cardOffer" hidden>
+          <button data-action="useCard" id="useCard">Use card <span>+1 ♥</span></button>
+          <button data-action="endChase" id="endChase">End run</button>
+        </div>
+      </div>
+    </div>
+    <div id="sceneTime"></div>
+  </div>
+</section>
+<div id="tools">
+ <button id="pause" data-action="pause" aria-label="Pause" title="Pause (Esc)" hidden><i data-icon="pause"></i></button>
+ <button id="audio" data-action="mute" aria-label="Toggle sound" title="Toggle sound (M)"></button>
+ <button id="full" data-action="fullscreen" aria-label="Full screen" title="Full screen (F)"><i data-icon="full"></i></button>
+</div>
+<section id="shade" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+</main>
+<script>
+/*ENGINE*/
+/*MUSIC*/
+/*RENDER*/
+/*TAXI*/
+/*GARAGE*/
+/*PRACTICE*/
+/*CINEMA*/
+/*UI*/
+</script>
+</body></html>
