@@ -2403,7 +2403,7 @@ const Cinema=(()=>{
 // Online play uses Supabase Auth and two Postgres RPCs. No privileged key,
 // browser-provided player ID or test result belongs in a global submission.
 const Rankings=(()=>{
-  const config=null;
+  const config={"project":"sqwehxefqziwzuynknne","publishableKey":"sb_publishable_rt1XImhCbbwZmaoSEBCgLA_nPDcWxlE"};
   const enabled=!!config&&location.protocol==='https:'&&location.hostname==='ferro-ai26.github.io'&&location.pathname.startsWith('/WANTED/');
   const base=config?'https://'+config.project+'.supabase.co':'';
   const sessionKey='wanted.neon.auth.'+config?.project;

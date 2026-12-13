@@ -2,12 +2,14 @@
 
 The public 3.3 release works on GitHub Pages without a server. Keep it published until the shared service passes the checks below. The release file contains only the game, a public project reference and a publishable key. Supabase handles anonymous sign-in and stores the results.
 
-## Prepare a dedicated project
+## Connect the restored WANTED project
 
-1. In the [Supabase dashboard](https://supabase.com/dashboard/projects), check whether the original WANTED project can be recovered. Keep any old scores separate. The migration leaves the old leaderboard untouched. Use a dedicated WANTED project so the game's authenticated guests cannot access unrelated data.
-2. Enable [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) in Authentication settings and allow new users. Keep the Data API enabled for the public schema. Leave `wanted_private` out of the exposed schemas. If reusing a project, review access to its existing tables and functions before enabling guest users.
-3. In the project's SQL Editor, run [the migration](migrations/202612130001_wanted.sql) in full. It installs the private tables and two public functions in a transaction. It can be applied again safely. Keep the schema and functions owned by the administrator that ran the migration.
-4. Copy the project reference from the project URL and the [publishable key](https://supabase.com/docs/guides/api/api-keys) into [src/leaderboard.json](../src/leaderboard.json). For a URL of the form `https://<ref>.supabase.co`, use only `<ref>` for `project`. The `publishableKey` starts with `sb_publishable_`. Everything in this file will be public. Keep management tokens, service keys, secret keys, database passwords and player sessions out of the repository.
+The original [WANTED project](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne) is already configured in this branch with its publishable key. The migration leaves legacy scores untouched.
+
+1. In [Sign In / Providers](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne/auth/providers), enable **Allow anonymous sign-ins** and save. Allow new users and keep the Data API enabled for the public schema. Leave `wanted_private` out of the exposed schemas. [Anonymous users](https://supabase.com/docs/guides/auth/auth-anonymous) have the authenticated role, so check existing permissions first if the project hosts anything else.
+2. Copy [the complete setup SQL](migrations/202612130001_wanted.sql) into a new query in the [SQL Editor](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne/sql/new) and select **Run**. It installs the private tables and two public functions in a transaction. It can be applied again safely. Keep the schema and functions owned by the administrator that ran the migration.
+
+If the key changes or the game moves to a different project, copy the project reference from the project URL and the [publishable key](https://supabase.com/docs/guides/api/api-keys) into [src/leaderboard.json](../src/leaderboard.json). For a URL of the form `https://<ref>.supabase.co`, use only `<ref>` for `project`. The `publishableKey` starts with `sb_publishable_`. Everything in this file will be public. Keep management tokens, service keys, secret keys, database passwords and player sessions out of the repository.
 
 ## Check and release
 
