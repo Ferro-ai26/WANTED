@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
 const fs=require('fs'),assert=require('node:assert/strict');
-const file=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../WANTED-v3.3-Test.html')).href;
+const file=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../WANTED-v3.4-Test.html')).href;
 const errors=[],external=[];
 (async()=>{
  const b=await chromium.launch({headless:true});

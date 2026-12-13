@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080a1a">
-<title>WANTED 3.3 — Neon Night</title>
+<title>WANTED 3.4 — Neon Night</title>
 <style>*{box-sizing:border-box}
 :root{color-scheme:dark;--gold:#ffdf38;--pink:#ff397e;--ice:#57e8ff;--mint:#50ffb2;--ink:#070a1d;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--u:min(1vw,1.84vh);--motion:1}
 body{margin:0;background:#050717;color:white;font:700 16px Arial,Helvetica,sans-serif;user-select:none;overflow:hidden}
@@ -382,6 +382,57 @@ nav #testSwitch:after{display:none}
 
 .heat.active.safe{color:#61e6ff}
 .heat.active.safe #hotBar{background:linear-gradient(90deg,#2b81ff,#68fcff);box-shadow:0 0 .6em #37e1ff90}
+
+/* Leaderboards */
+#panel.rankings{width:min(94vw,48em);padding:1.65em 2em}
+.rankings #heading{font-size:2.1em;line-height:1;margin-bottom:.55em}
+.boardTabs,.scopes{display:flex;align-items:center}
+.boardTabs{justify-content:space-between;gap:1em;border-bottom:1px solid #40527d}
+.boardTabs .tabs{border:0;margin:0}
+.boardTabs .tabs button{padding:.88em .12em;border-bottom:3px solid transparent}
+.boardTabs .tabs .on{border-color:currentColor}
+.scopes{background:#060e26;border:1px solid #34446c;padding:.19em;gap:.15em}
+.scopes button{font:700 .78em var(--mono);letter-spacing:.05em;padding:.45em 1em;color:#acbedf}
+.boardTabs button:hover:not(.on){color:#fff}
+.scopes button.on{color:#06152c;background:var(--mint)}
+#boardStatus,.boardKeys{font:700 .75em var(--mono);color:#acbedf;line-height:1.4;padding:.9em 0}
+#boardStatus:before{content:'';display:inline-block;margin-right:.65em;width:.56em;height:.56em;border-radius:50%;background:var(--mint);box-shadow:0 0 .65em #50ffb2aa;vertical-align:.08em}
+#boardStatus.warning:before{background:var(--gold);box-shadow:none}
+/* Fit one sticky heading and seven full rows at desktop heights. */
+#boardScroll{--row:2.4em;font-size:.89em;background:#060c20a6;overflow:auto;max-height:min(41dvh,calc(8 * var(--row)));scrollbar-color:#4d689d #0b1631;scrollbar-width:thin}
+#boardScroll:focus-visible{outline:1px solid var(--ice)}
+#boardScroll table{font-size:1em;border-collapse:separate;border-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#boardScroll tr{height:var(--row)}
+#boardScroll :is(td,th){padding:0 .9em}
+#boardScroll th{position:sticky;top:0;z-index:1;background:#1b2a4c;letter-spacing:.08em;padding:0 1.1em}
+#boardScroll td{border-bottom:1px solid #162646;color:#becdea}
+#boardScroll :is(td,th):first-child{text-align:center;width:4.25em}
+#boardScroll td:nth-child(2){color:#f3f7ff}
+#boardScroll td:first-child span{display:inline-block;color:#94aace;width:2.45em;line-height:1.48}
+#boardScroll:not(.byLevel) :is(td,th):nth-child(3),#boardScroll.byLevel :is(td,th):nth-child(4){color:var(--gold)}
+.p1{--medal:#ffdc43}.p2{--medal:#c3def4}.p3{--medal:#ffa66a}
+#boardScroll .podium td:first-child span{transform:skew(-10deg);color:#0a1025;background:var(--medal);font-weight:900}
+#boardScroll .podium td:nth-child(2){color:var(--medal)}
+#boardScroll .mine,#personalRank{background:linear-gradient(90deg,#144a4d,#0d2639);box-shadow:inset 3px 0 var(--mint)}
+#boardScroll small{font-size:.75em;color:var(--mint);margin-left:.2em}
+#personalRank{margin-top:.65em;color:var(--mint);padding:.8em 1.2em;white-space:pre-wrap;font:700 .89em var(--mono);letter-spacing:.045em}
+#panel #noScores{padding:2em .75em;text-align:center}
+#panel #nameNote{margin:.1em 0 1.1em}
+#submitStatus{font:700 .86em/1.4 var(--mono);padding:1em 0;color:var(--mint)}
+#submitStatus button{background:var(--ice);color:var(--ink);padding:.4em .7em;margin-left:.35em}
+@media(max-width:740px),(max-height:630px){
+ #panel.rankings{padding:1.25em}
+ .rankings #heading{font-size:1.85em;margin-bottom:.3em}
+ #boardScroll :is(td,th){padding:0 .6em}
+ #boardStatus,.boardKeys{padding:.65em 0}
+}
+@media(max-width:560px){
+ .boardTabs{flex-wrap:wrap;gap:.4em;padding-bottom:.6em}
+ #boardScroll :is(td,th){padding:0 .4em}
+ #boardScroll :is(td,th):nth-child(5),#boardScroll :is(td,th):nth-child(6){display:none}
+ .boardKeys{display:none}
+ .rankings .choice{margin-top:1em}
+}
 </style>
 </head>
 <body>
@@ -425,7 +476,7 @@ nav #testSwitch:after{display:none}
       <button id="testSwitch" data-action="toggleTest" role="switch" aria-checked="false" hidden><i data-icon="test"></i>TEST MODE<span id="switchState">OFF</span></button>
     </nav>
   </div>
-  <div class="foot"><div><kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Confirm</div><span>V3.3 &nbsp; / &nbsp; DOWNTOWN INFERNO</span></div>
+  <div class="foot"><div><kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Confirm</div><span>V3.4 &nbsp; / &nbsp; DOWNTOWN INFERNO</span></div>
 </section>
 <section id="game" hidden>
   <header>
@@ -1187,7 +1238,7 @@ class Run{
 }
 function sort(board,rows){
   const a=board==='score'?'score':'cleared', b=a==='score'?'cleared':'score';
-  return rows.filter(row=>row[a]>0).sort((x,y)=>y[a]-x[a]||y[b]-x[b]||x.frames-y.frames||y.kills-x.kills).slice(0,10);
+  return rows.filter(row=>row[a]>0).sort((x,y)=>y[a]-x[a]||y[b]-x[b]||x.frames-y.frames||y.kills-x.kills).slice(0,20);
 }
 function fixedTick(state,dt,tick){
   state.rem+=min(.25,max(0,dt))*HZ;
@@ -2349,6 +2400,164 @@ const Cinema=(()=>{
   return {show,tick,action,key};
 })();
 
+// Online play uses Supabase Auth and two Postgres RPCs. No privileged key,
+// browser-provided player ID or test result belongs in a global submission.
+const Rankings=(()=>{
+  const config=null;
+  const enabled=!!config&&location.protocol==='https:'&&location.hostname==='ferro-ai26.github.io'&&location.pathname.startsWith('/WANTED/');
+  const base=config?'https://'+config.project+'.supabase.co':'';
+  const sessionKey='wanted.neon.auth.'+config?.project;
+  let view='local',last=null,requestId=0,busy=false,offline=false,submission=null;
+
+  async function post(path,payload,token){
+    const cancel=new AbortController(),timer=setTimeout(()=>cancel.abort(),7500);
+    try{
+      const headers={'Content-Type':'application/json',Accept:'application/json',apikey:config.publishableKey};
+      if(token)headers.Authorization='Bearer '+token;
+      const res=await fetch(base+path,{method:'POST',headers,body:JSON.stringify(payload),
+        signal:cancel.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!res.ok)throw Error('Request failed ('+res.status+')');
+      return await res.json();
+    }finally{clearTimeout(timer);}
+  }
+  // Only create a guest session when the player chooses to post. Reading the
+  // public board alone does not register a guest. Serialize refreshes across tabs.
+  function session(create){
+    const resolve=async()=>{
+      const saved=JSON.parse(localStorage.getItem(sessionKey)||'null');
+      if(!saved&&!create)return null;
+      if(saved?.expiresAt>Date.now()+60000)return saved.access;
+      if(saved&&!saved.refresh)throw Error('Missing session');
+      const data=saved?await post('/auth/v1/token?grant_type=refresh_token',{refresh_token:saved.refresh})
+                      :await post('/auth/v1/signup',{data:{}});
+      if(!data.access_token||!data.refresh_token||!data.user?.id||
+        (saved&&saved.id!==data.user.id))throw Error('Invalid guest session');
+      localStorage.setItem(sessionKey,JSON.stringify({id:data.user.id,access:data.access_token,
+        refresh:data.refresh_token,expiresAt:Date.now()+data.expires_in*1000}));
+      return data.access_token;
+    };
+    return navigator.locks?navigator.locks.request(sessionKey,resolve):resolve();
+  }
+  const shareable=g=>enabled&&storageOK&&!!g&&!g.testing&&g.firstLevel===1&&g.frames>0&&g.score>0;
+  function reset(){submission=null;}
+  function validName(name){
+    const folded=name.replace(/[^A-Z0-9]/g,'').replace(/[013457]/g,c=>'OIEAST'['013457'.indexOf(c)]);
+    return folded.length>0&&!/(FUCK|SHIT|CUNT|BITCH|ASSHOLE|NIGGER|FAGGOT)/.test(folded);
+  }
+  function save(g,row){
+    if(!shareable(g))return;
+    submission={payload:{p_run:crypto.randomUUID(),p_name:row.name,p_score:row.score,
+      p_cleared:row.cleared,p_frames:row.frames,p_kills:row.kills,p_rules:'neon-3.4'}};
+    send();
+  }
+  async function send(){
+    const s=submission;
+    if(!s||s.sending||s.done)return;
+    s.sending=true;s.message='Saved locally. Sending your run…';
+    updateStatus();
+    try{
+      const token=await session(true);
+      const result=await post('/rest/v1/rpc/wanted_submit',s.payload,token);
+      const messages={
+        improved:'Your best on the global boards improved!',
+        unchanged:'Your existing global records stand.',
+        duplicate:'This run has already been received.',
+        invalid:'Saved locally. This run failed the global score checks.',
+        invalid_name:'Saved locally. Choose another nickname next time.',
+        slow_down:'Saved locally. Wait one minute before retrying.'
+      };
+      if(!Object.hasOwn(messages,result))throw Error('Unavailable');
+      s.message=messages[result];s.done=result!=='slow_down';
+      if(['improved','unchanged','duplicate'].includes(result))refreshGlobal();
+    }catch{ s.message='Saved locally. Global submission interrupted.'; }
+    finally{s.sending=false;if(submission===s)updateStatus();}
+  }
+  function updateStatus(){
+    const host=$('submitStatus');
+    if(!host||!submission)return;
+    host.querySelector('span').textContent=submission.message;
+    host.querySelector('button').hidden=!!(submission.done||submission.sending);
+  }
+  function status(){
+    return submission?'<div id="submitStatus" role="status"><span></span> <button data-action="retryScore" hidden>Retry</button></div>':'';
+  }
+
+  function normalize(row){
+    if(!row||typeof row.name!=='string'||!['rank','score','cleared','frames','kills'].every(k=>Number.isSafeInteger(row[k])&&row[k]>=0)||!row.rank)throw Error('Invalid row');
+    return {rank:row.rank,name:clean(row.name),score:row.score,cleared:row.cleared,frames:row.frames,kills:row.kills,mine:row.mine===true};
+  }
+  async function refreshGlobal(){
+    if(!enabled)return;
+    const id=++requestId;
+    busy=true;offline=false;draw();
+    try{
+      let token=null;
+      if(storageOK)token=await session(false).catch(()=>null);
+      const data=await post('/rest/v1/rpc/wanted_rankings',{},token);
+      const next={mine:{}};
+      for(const key of ['score','cleared']){
+        next[key]=data[key].slice(0,20).map(normalize);
+        if(data.mine?.[key])next.mine[key]=normalize(data.mine[key]);
+      }
+      if(id===requestId)last=next;
+    }catch{if(id===requestId)offline=true;}
+    finally{if(id===requestId){busy=false;draw();}}
+  }
+  function open(){
+    view=enabled?'global':'local';boardKind='score';panelView();
+    if(enabled)refreshGlobal();
+  }
+  function toggle(k){
+    if(modal!=='scores'||(k==='global'&&!enabled))return;
+    if(k==='local'||k==='global')view=k;else boardKind=k;
+    draw();
+    $('boardScroll').scrollTop=0;
+    if(k==='global')refreshGlobal();
+  }
+  function panelView(){
+    panel('scores','NEON NIGHT &nbsp; / &nbsp; TOP 20','Leaderboards',
+      '<div class="boardTabs"><div class="tabs">'+
+      '<button data-action="score">High scores</button><button data-action="cleared">Most wanted</button></div>'+
+      '<div class="scopes"><button data-action="global">Global</button><button data-action="local">Local</button></div></div>'+
+      '<div id="boardStatus" role="status"></div><div id="boardScroll" tabindex="0" aria-label="Rankings">'+
+      '<table><thead><tr><th>Rank</th><th>Driver</th><th>Score</th><th>Cleared</th><th>Cops</th><th>Time</th></tr></thead>'+
+      '<tbody id="boardRows"></tbody></table><p id="noScores"></p></div>'+
+      '<div id="personalRank"></div><div class="boardKeys">← → &nbsp; Ranking &nbsp; · &nbsp; G / L &nbsp; Global / Local &nbsp; · &nbsp; ↑ ↓ &nbsp; Scroll</div>'+
+      choice('close','Back'),true);
+    $('panel').classList.add('rankings');
+    if(!enabled){document.querySelector('.scopes').hidden=true;
+      document.querySelector('.boardKeys').textContent='← →   Ranking   ·   ↑ ↓   Scroll';}
+    draw();
+  }
+  function draw(){
+    if(modal!=='scores'||!$('boardRows'))return;
+    const global=view==='global',me=global&&last?.mine[boardKind];
+    const list=global?(last?.[boardKind]||[]):records[boardKind];
+    for(const b of document.querySelectorAll('.boardTabs button')){
+      const on=[view,boardKind].includes(b.dataset.action);
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
+    }
+    const message=!global?(storageOK?'Local · Saved in this browser':'Local · Saved for this session only'):!enabled?'Global scores unavailable in this build':
+      busy?'Updating global rankings…':offline?last?'Offline · Last known global rankings':'Global rankings unavailable · Try Local':
+      'Worldwide · One best per browser profile';
+    set('boardStatus',message);
+    $('boardStatus').classList.toggle('warning',global&&(offline||!enabled));
+    $('boardRows').innerHTML=list.map((r,i)=>{
+      const place=i+1;
+      return '<tr class="'+(global&&r.mine?'mine ':'')+(place<4?'podium p'+place:'')+'">'+
+        '<td><span>'+pad(place)+'</span></td><td>'+clean(r.name)+(global&&r.mine?' <small>YOU</small>':'')+'</td>'+
+        '<td>'+pts(r.score)+'</td><td>'+pts(r.cleared)+'</td><td>'+pts(r.kills)+'</td><td>'+time(r.frames)+'</td></tr>';
+    }).join('');
+    $('boardScroll').classList.toggle('byLevel',boardKind==='cleared');
+    $('noScores').hidden=!!list.length;
+    set('noScores',global&&!last?busy?'Connecting…':'Check your local scores or try Global again.':
+      boardKind==='score'?'End a run to set the first score.':'Clear a level to rank on Most Wanted.');
+    $('personalRank').hidden=!me;
+    if(me)set('personalRank','YOUR RANK   #'+pts(me.rank)+'   /   '+me.name+'   ·   '+pts(me[boardKind])+(boardKind==='score'?' PTS':' CLEARED'));
+  }
+  return {open,toggle,save,shareable,validName,status,updateStatus,retry:send,reset};
+})();
+
 const $=id=>document.getElementById(id);
 const iconsUI={
  test:'M4 21V4m0 1 6-2 5 3 6-2v10l-6 2-5-3-6 2',
@@ -2434,15 +2643,6 @@ function dismiss(){
   if(mode==='home')select(0);
   stamp=performance.now();
 }
-function scoreboard(){
-  const rows=records[boardKind];
-  const markup=rows.map((r,i)=>'<tr><td>'+pad(i+1)+'</td><td>'+r.name+'</td><td>'+pts(r.score)+'</td><td>'+r.cleared+'</td><td>'+r.kills+'</td><td>'+time(r.frames)+'</td></tr>').join('');
-  panel('scores','LOCAL RECORDS &nbsp; / &nbsp; TOP 10','Leaderboards',
-    '<div class="tabs">'+['score','cleared'].map((k,i)=>'<button data-action="'+k+'" class="'+(k===boardKind?'on':'')+'">'+(i?'Levels cleared':'High score')+'</button>').join('')+'</div>'+
-    (rows.length?'<table><thead><tr><th></th><th>Driver</th><th>Score</th><th>Cleared</th><th>Cops</th><th>Time</th></tr></thead><tbody>'+markup+'</tbody></table>':
-      '<p>'+(boardKind==='score'?'No scores yet. Collect white lines and finish a run to claim the first spot.':'No getaways yet. Escape through the green garage to set a record.')+'</p>')+
-    '<p>'+(storageOK?'Use ← and → to switch rankings. Scores stay in this browser.':'Storage unavailable. Scores last for this session.')+'</p>'+choice('close','Back'),true);
-}
 function help(){
   const items=[
     ['pad','Drive','Tap an arrow or WASD to start. Queue a turn early or tap the opposite direction to reverse. Side tunnels wrap around. Esc pauses.'],
@@ -2450,7 +2650,7 @@ function help(){
     ['bolt','Go HOT','Orange HOT gives speed, automatic fire and immunity. The blue SAFE ring shows temporary protection after a hit, a start or a gate crossing. Chain takedowns within six seconds to earn 200 to 1,000 points each. Break line of sight to lose the chase.'],
     ['exit','Find the exit','Collect enough white lines to open the green exit. Clear two sections from level 6, three from 11 and four from 21. Green takes you forward and blue takes you back. Earn 500 × level for escaping, the same again for losing no hearts and 1,000 × level for collecting all lines and cash.'],
     ['settings','Build your taxi','Spend cash on as many upgrades as you can afford after each level. Choose with ↑ and ↓, install with Enter and continue with N. Max out all seven upgrades for a new finish, extra hearts, a shield and HOT starts. From level 26, Kingpin Tier II offers stronger perks, combo insurance and a second chance after arrest. Cash and upgrades reset each run.'],
-    ['trophy','Chase both records','Compete for score or levels cleared. End a run from Pause or the garage to save to the local boards.']
+    ['trophy','Chase both records','High Scores rewards points. Most Wanted rewards levels cleared. End a run from Pause or the garage. Save locally or share a nickname in the online game.']
   ];
   panel('help','DRIVER GUIDE','How to play','<div class="help">'+items.map(([ic,t,s])=>'<i class="ic">'+icon(ic)+'</i><p><b>'+t+'</b><br>'+s+'</p>').join('')+'</div>'+choice('close','Got it'),true);
 }
@@ -2539,6 +2739,7 @@ function leaveGarage(){
 $('score').addEventListener('animationend',()=>$('score').classList.remove('pop'));
 function start(demo=false,testing=false){
   if(testing&&!Practice.on)return;
+  Rankings.reset();
   mode=demo?'demo':'play';dismiss();game=testing?Practice.create():new Game.Run(emit);
   stage='';newRecord=false;entered=false;candidate=null;hadRecord=false;
   demoTime=0;walletValue=0;resetFX();$('shop').hidden=true;
@@ -2561,29 +2762,40 @@ function endRun(retired=false){
   candidate=game.result('');
   qualifies=['score','cleared'].some(k=>Game.sort(k,records[k].concat(candidate)).includes(candidate));
   newRecord=game.score>best('score')||game.cleared>best('cleared');
-  if(!qualifies){summary();return;}
-  panel('name',newRecord?'PERSONAL BEST':'TOP TEN',retired?'Run complete':'Busted!',
+  const share=Rankings.shareable(game);
+  if(!qualifies&&!share){summary();return;}
+  panel('name',newRecord?'PERSONAL BEST':qualifies?'LOCAL TOP 20':'RUN COMPLETE',retired?'Run complete':'Busted!',
     '<div class="payout">'+pts(game.score)+' PTS</div><p>'+game.cleared+(game.cleared===1?' level':' levels')+' cleared &nbsp; / &nbsp; '+game.kills+(game.kills===1?' takedown':' takedowns')+' &nbsp; / &nbsp; '+time(game.frames)+'</p>'+
-    '<label for="name" class="over">DRIVER NAME</label><input autofocus autocomplete="off" maxlength="10" id="name" placeholder="ANON">'+choice('save','Save record')+
-    '<p>Enter to save. Esc saves as ANON.</p>',false,false);
+    '<label for="name" class="over">DRIVER NAME</label><input autofocus autocomplete="off" maxlength="10" id="name" placeholder="ANON">'+
+    (share?'<p id="nameNote" role="status">Sharing makes your nickname and run stats public if you reach the Top 20.</p>'+choice('save','Save & share')+choice('localOnly','Save locally only'):choice('save','Save record'))+
+    (share?'<p>Enter to share. Esc saves locally as ANON.</p>':'<p>Enter to save. Esc saves as ANON.</p>'),false,false);
   const name=$('name');name.value=clean(read('driver',''))==='ANON'?'':clean(read('driver',''));name.focus();name.select();
 }
-function saveName(name){
+function saveName(name,share=true){
   if(game?.testing||modal!=='name'||!candidate)return;
-  candidate.name=clean(name);
+  const nickname=clean(name);
+  if(share&&Rankings.shareable(game)){
+    if(!Rankings.validName(nickname)){
+      set('nameNote','Choose another nickname with letters or numbers, or save locally.');
+      $('name').focus();$('name').select();return;
+    }
+    Rankings.save(game,{...candidate,name:nickname});
+  }
+  candidate.name=nickname;
   for(const k in records)records[k]=Game.sort(k,records[k].concat(candidate));
   write('boards',records);write('driver',candidate.name);candidate=null;refresh();summary();
 }
 function summary(){
   const stats=[['Levels cleared',game.cleared],['Police takedowns',game.kills],['Cash collected','$'+pts(game.earned)],['Upgrades installed',game.ranks.reduce((a,b)=>a+b)+' / 28'],['Time on the road',time(game.frames)]];
-  panel('summary',newRecord?'PERSONAL BEST':qualifies?'TOP TEN':'RUN SUMMARY',game.retired?'Run complete':'Busted!',
+  panel('summary',newRecord?'PERSONAL BEST':qualifies?'LOCAL TOP 20':'RUN SUMMARY',game.retired?'Run complete':'Busted!',
    '<div class="payout">'+pts(game.score)+' PTS</div>'+
    stats.map(([t,n])=>'<div class="row">'+t+'<strong>'+n+'</strong></div>').join('')+
    (!storageOK?'<p>Records are in memory for this session.</p>':'')+
-   choice('play','Drive again')+choice('scores','Leaderboards')+choice('menu','Main menu'),false,false);
+   Rankings.status()+choice('play','Drive again')+choice('scores','Leaderboards')+choice('menu','Main menu'),false,false);
+  Rankings.updateStatus();
 }
 function close(){
-  if(modal==='name'){saveName('ANON');return;}
+  if(modal==='name'){saveName('ANON',false);return;}
   if(modal==='summary'||modal==='testSummary'){home();return;}
   if(modal==='pause'){dismiss();return;}
   if(returnTo==='garage'){dismiss();return;}
@@ -2610,8 +2822,10 @@ function action(k){
         dismiss();game.shieldHits=0;game.lives=1;game.phase='drive';game.hit();Cinema.show('arrest');
       }
       break;
-    case 'scores':returnTo=modal;boardKind='score';scoreboard();break;
-    case 'score':case 'cleared':boardKind=k;scoreboard();break;
+    case 'scores':returnTo=modal;Rankings.open();break;
+    case 'score':case 'cleared':case 'global':case 'local':Rankings.toggle(k);break;
+    case 'retryScore':Rankings.retry();break;
+    case 'localOnly':saveName($('name').value,false);break;
     case 'help':returnTo=modal;help();break;
     case 'settings':returnTo=modal;prefs();break;
     case 'pause':pause();break;
@@ -2660,7 +2874,10 @@ document.addEventListener('keydown',e=>{
   Sound.init(settings);stamp=performance.now();
   const key=e.key.length===1?e.key.toLowerCase():e.key;
   if(modal==='name'){
-    if(key==='Enter'||key==='Escape'){e.preventDefault();if(!e.repeat)saveName(key==='Escape'?'ANON':$('name').value);}
+    if(key==='Enter'||key==='Escape'){e.preventDefault();if(!e.repeat){
+      const local=key==='Escape'||e.target.dataset.action==='localOnly';
+      saveName(key==='Escape'?'ANON':$('name').value,!local);
+    }}
     return;
   }
   if(key==='Tab')return;
@@ -2679,6 +2896,13 @@ document.addEventListener('keydown',e=>{
   }
   if(modal||mode==='home'){
     if(key==='Escape'&&modal){e.preventDefault();close();return;}
+    if(modal==='scores'&&['g','l'].includes(key)){action(key==='g'?'global':'local');return;}
+    if(modal==='scores'&&['ArrowUp','ArrowDown','PageDown','PageUp'].includes(key)){
+      e.preventDefault();
+      const scroll=$('boardScroll');
+      scroll.scrollTop+=(key.endsWith('Up')?-1:1)*(key.startsWith('Page')?scroll.clientHeight*.85:44);
+      return;
+    }
     if(modal==='scores'&&['ArrowLeft','ArrowRight','a','d'].includes(key)){action(boardKind==='score'?'cleared':'score');return;}
     if(key==='r'&&(!modal||modal==='summary'||modal==='pause')){action(modal==='pause'?'resume':'play');return;}
     if(key==='q'&&modal==='summary'){home();return;}

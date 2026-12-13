@@ -375,3 +375,54 @@ nav #testSwitch:after{display:none}
 
 .heat.active.safe{color:#61e6ff}
 .heat.active.safe #hotBar{background:linear-gradient(90deg,#2b81ff,#68fcff);box-shadow:0 0 .6em #37e1ff90}
+
+/* Leaderboards */
+#panel.rankings{width:min(94vw,48em);padding:1.65em 2em}
+.rankings #heading{font-size:2.1em;line-height:1;margin-bottom:.55em}
+.boardTabs,.scopes{display:flex;align-items:center}
+.boardTabs{justify-content:space-between;gap:1em;border-bottom:1px solid #40527d}
+.boardTabs .tabs{border:0;margin:0}
+.boardTabs .tabs button{padding:.88em .12em;border-bottom:3px solid transparent}
+.boardTabs .tabs .on{border-color:currentColor}
+.scopes{background:#060e26;border:1px solid #34446c;padding:.19em;gap:.15em}
+.scopes button{font:700 .78em var(--mono);letter-spacing:.05em;padding:.45em 1em;color:#acbedf}
+.boardTabs button:hover:not(.on){color:#fff}
+.scopes button.on{color:#06152c;background:var(--mint)}
+#boardStatus,.boardKeys{font:700 .75em var(--mono);color:#acbedf;line-height:1.4;padding:.9em 0}
+#boardStatus:before{content:'';display:inline-block;margin-right:.65em;width:.56em;height:.56em;border-radius:50%;background:var(--mint);box-shadow:0 0 .65em #50ffb2aa;vertical-align:.08em}
+#boardStatus.warning:before{background:var(--gold);box-shadow:none}
+/* Fit one sticky heading and seven full rows at desktop heights. */
+#boardScroll{--row:2.4em;font-size:.89em;background:#060c20a6;overflow:auto;max-height:min(41dvh,calc(8 * var(--row)));scrollbar-color:#4d689d #0b1631;scrollbar-width:thin}
+#boardScroll:focus-visible{outline:1px solid var(--ice)}
+#boardScroll table{font-size:1em;border-collapse:separate;border-spacing:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#boardScroll tr{height:var(--row)}
+#boardScroll :is(td,th){padding:0 .9em}
+#boardScroll th{position:sticky;top:0;z-index:1;background:#1b2a4c;letter-spacing:.08em;padding:0 1.1em}
+#boardScroll td{border-bottom:1px solid #162646;color:#becdea}
+#boardScroll :is(td,th):first-child{text-align:center;width:4.25em}
+#boardScroll td:nth-child(2){color:#f3f7ff}
+#boardScroll td:first-child span{display:inline-block;color:#94aace;width:2.45em;line-height:1.48}
+#boardScroll:not(.byLevel) :is(td,th):nth-child(3),#boardScroll.byLevel :is(td,th):nth-child(4){color:var(--gold)}
+.p1{--medal:#ffdc43}.p2{--medal:#c3def4}.p3{--medal:#ffa66a}
+#boardScroll .podium td:first-child span{transform:skew(-10deg);color:#0a1025;background:var(--medal);font-weight:900}
+#boardScroll .podium td:nth-child(2){color:var(--medal)}
+#boardScroll .mine,#personalRank{background:linear-gradient(90deg,#144a4d,#0d2639);box-shadow:inset 3px 0 var(--mint)}
+#boardScroll small{font-size:.75em;color:var(--mint);margin-left:.2em}
+#personalRank{margin-top:.65em;color:var(--mint);padding:.8em 1.2em;white-space:pre-wrap;font:700 .89em var(--mono);letter-spacing:.045em}
+#panel #noScores{padding:2em .75em;text-align:center}
+#panel #nameNote{margin:.1em 0 1.1em}
+#submitStatus{font:700 .86em/1.4 var(--mono);padding:1em 0;color:var(--mint)}
+#submitStatus button{background:var(--ice);color:var(--ink);padding:.4em .7em;margin-left:.35em}
+@media(max-width:740px),(max-height:630px){
+ #panel.rankings{padding:1.25em}
+ .rankings #heading{font-size:1.85em;margin-bottom:.3em}
+ #boardScroll :is(td,th){padding:0 .6em}
+ #boardStatus,.boardKeys{padding:.65em 0}
+}
+@media(max-width:560px){
+ .boardTabs{flex-wrap:wrap;gap:.4em;padding-bottom:.6em}
+ #boardScroll :is(td,th){padding:0 .4em}
+ #boardScroll :is(td,th):nth-child(5),#boardScroll :is(td,th):nth-child(6){display:none}
+ .boardKeys{display:none}
+ .rankings .choice{margin-top:1em}
+}

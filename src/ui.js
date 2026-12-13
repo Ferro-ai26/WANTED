@@ -83,15 +83,6 @@ function dismiss(){
   if(mode==='home')select(0);
   stamp=performance.now();
 }
-function scoreboard(){
-  const rows=records[boardKind];
-  const markup=rows.map((r,i)=>'<tr><td>'+pad(i+1)+'</td><td>'+r.name+'</td><td>'+pts(r.score)+'</td><td>'+r.cleared+'</td><td>'+r.kills+'</td><td>'+time(r.frames)+'</td></tr>').join('');
-  panel('scores','LOCAL RECORDS &nbsp; / &nbsp; TOP 10','Leaderboards',
-    '<div class="tabs">'+['score','cleared'].map((k,i)=>'<button data-action="'+k+'" class="'+(k===boardKind?'on':'')+'">'+(i?'Levels cleared':'High score')+'</button>').join('')+'</div>'+
-    (rows.length?'<table><thead><tr><th></th><th>Driver</th><th>Score</th><th>Cleared</th><th>Cops</th><th>Time</th></tr></thead><tbody>'+markup+'</tbody></table>':
-      '<p>'+(boardKind==='score'?'No scores yet. Collect white lines and finish a run to claim the first spot.':'No getaways yet. Escape through the green garage to set a record.')+'</p>')+
-    '<p>'+(storageOK?'Use ← and → to switch rankings. Scores stay in this browser.':'Storage unavailable. Scores last for this session.')+'</p>'+choice('close','Back'),true);
-}
 function help(){
   const items=[
     ['pad','Drive','Tap an arrow or WASD to start. Queue a turn early or tap the opposite direction to reverse. Side tunnels wrap around. Esc pauses.'],
@@ -99,7 +90,7 @@ function help(){
     ['bolt','Go HOT','Orange HOT gives speed, automatic fire and immunity. The blue SAFE ring shows temporary protection after a hit, a start or a gate crossing. Chain takedowns within six seconds to earn 200 to 1,000 points each. Break line of sight to lose the chase.'],
     ['exit','Find the exit','Collect enough white lines to open the green exit. Clear two sections from level 6, three from 11 and four from 21. Green takes you forward and blue takes you back. Earn 500 × level for escaping, the same again for losing no hearts and 1,000 × level for collecting all lines and cash.'],
     ['settings','Build your taxi','Spend cash on as many upgrades as you can afford after each level. Choose with ↑ and ↓, install with Enter and continue with N. Max out all seven upgrades for a new finish, extra hearts, a shield and HOT starts. From level 26, Kingpin Tier II offers stronger perks, combo insurance and a second chance after arrest. Cash and upgrades reset each run.'],
-    ['trophy','Chase both records','Compete for score or levels cleared. End a run from Pause or the garage to save to the local boards.']
+    ['trophy','Chase both records','High Scores rewards points. Most Wanted rewards levels cleared. End a run from Pause or the garage. Save locally or share a nickname in the online game.']
   ];
   panel('help','DRIVER GUIDE','How to play','<div class="help">'+items.map(([ic,t,s])=>'<i class="ic">'+icon(ic)+'</i><p><b>'+t+'</b><br>'+s+'</p>').join('')+'</div>'+choice('close','Got it'),true);
 }
@@ -188,6 +179,7 @@ function leaveGarage(){
 $('score').addEventListener('animationend',()=>$('score').classList.remove('pop'));
 function start(demo=false,testing=false){
   if(testing&&!Practice.on)return;
+  Rankings.reset();
   mode=demo?'demo':'play';dismiss();game=testing?Practice.create():new Game.Run(emit);
   stage='';newRecord=false;entered=false;candidate=null;hadRecord=false;
   demoTime=0;walletValue=0;resetFX();$('shop').hidden=true;
@@ -210,29 +202,40 @@ function endRun(retired=false){
   candidate=game.result('');
   qualifies=['score','cleared'].some(k=>Game.sort(k,records[k].concat(candidate)).includes(candidate));
   newRecord=game.score>best('score')||game.cleared>best('cleared');
-  if(!qualifies){summary();return;}
-  panel('name',newRecord?'PERSONAL BEST':'TOP TEN',retired?'Run complete':'Busted!',
+  const share=Rankings.shareable(game);
+  if(!qualifies&&!share){summary();return;}
+  panel('name',newRecord?'PERSONAL BEST':qualifies?'LOCAL TOP 20':'RUN COMPLETE',retired?'Run complete':'Busted!',
     '<div class="payout">'+pts(game.score)+' PTS</div><p>'+game.cleared+(game.cleared===1?' level':' levels')+' cleared &nbsp; / &nbsp; '+game.kills+(game.kills===1?' takedown':' takedowns')+' &nbsp; / &nbsp; '+time(game.frames)+'</p>'+
-    '<label for="name" class="over">DRIVER NAME</label><input autofocus autocomplete="off" maxlength="10" id="name" placeholder="ANON">'+choice('save','Save record')+
-    '<p>Enter to save. Esc saves as ANON.</p>',false,false);
+    '<label for="name" class="over">DRIVER NAME</label><input autofocus autocomplete="off" maxlength="10" id="name" placeholder="ANON">'+
+    (share?'<p id="nameNote" role="status">Sharing makes your nickname and run stats public if you reach the Top 20.</p>'+choice('save','Save & share')+choice('localOnly','Save locally only'):choice('save','Save record'))+
+    (share?'<p>Enter to share. Esc saves locally as ANON.</p>':'<p>Enter to save. Esc saves as ANON.</p>'),false,false);
   const name=$('name');name.value=clean(read('driver',''))==='ANON'?'':clean(read('driver',''));name.focus();name.select();
 }
-function saveName(name){
+function saveName(name,share=true){
   if(game?.testing||modal!=='name'||!candidate)return;
-  candidate.name=clean(name);
+  const nickname=clean(name);
+  if(share&&Rankings.shareable(game)){
+    if(!Rankings.validName(nickname)){
+      set('nameNote','Choose another nickname with letters or numbers, or save locally.');
+      $('name').focus();$('name').select();return;
+    }
+    Rankings.save(game,{...candidate,name:nickname});
+  }
+  candidate.name=nickname;
   for(const k in records)records[k]=Game.sort(k,records[k].concat(candidate));
   write('boards',records);write('driver',candidate.name);candidate=null;refresh();summary();
 }
 function summary(){
   const stats=[['Levels cleared',game.cleared],['Police takedowns',game.kills],['Cash collected','$'+pts(game.earned)],['Upgrades installed',game.ranks.reduce((a,b)=>a+b)+' / 28'],['Time on the road',time(game.frames)]];
-  panel('summary',newRecord?'PERSONAL BEST':qualifies?'TOP TEN':'RUN SUMMARY',game.retired?'Run complete':'Busted!',
+  panel('summary',newRecord?'PERSONAL BEST':qualifies?'LOCAL TOP 20':'RUN SUMMARY',game.retired?'Run complete':'Busted!',
    '<div class="payout">'+pts(game.score)+' PTS</div>'+
    stats.map(([t,n])=>'<div class="row">'+t+'<strong>'+n+'</strong></div>').join('')+
    (!storageOK?'<p>Records are in memory for this session.</p>':'')+
-   choice('play','Drive again')+choice('scores','Leaderboards')+choice('menu','Main menu'),false,false);
+   Rankings.status()+choice('play','Drive again')+choice('scores','Leaderboards')+choice('menu','Main menu'),false,false);
+  Rankings.updateStatus();
 }
 function close(){
-  if(modal==='name'){saveName('ANON');return;}
+  if(modal==='name'){saveName('ANON',false);return;}
   if(modal==='summary'||modal==='testSummary'){home();return;}
   if(modal==='pause'){dismiss();return;}
   if(returnTo==='garage'){dismiss();return;}
@@ -259,8 +262,10 @@ function action(k){
         dismiss();game.shieldHits=0;game.lives=1;game.phase='drive';game.hit();Cinema.show('arrest');
       }
       break;
-    case 'scores':returnTo=modal;boardKind='score';scoreboard();break;
-    case 'score':case 'cleared':boardKind=k;scoreboard();break;
+    case 'scores':returnTo=modal;Rankings.open();break;
+    case 'score':case 'cleared':case 'global':case 'local':Rankings.toggle(k);break;
+    case 'retryScore':Rankings.retry();break;
+    case 'localOnly':saveName($('name').value,false);break;
     case 'help':returnTo=modal;help();break;
     case 'settings':returnTo=modal;prefs();break;
     case 'pause':pause();break;
@@ -309,7 +314,10 @@ document.addEventListener('keydown',e=>{
   Sound.init(settings);stamp=performance.now();
   const key=e.key.length===1?e.key.toLowerCase():e.key;
   if(modal==='name'){
-    if(key==='Enter'||key==='Escape'){e.preventDefault();if(!e.repeat)saveName(key==='Escape'?'ANON':$('name').value);}
+    if(key==='Enter'||key==='Escape'){e.preventDefault();if(!e.repeat){
+      const local=key==='Escape'||e.target.dataset.action==='localOnly';
+      saveName(key==='Escape'?'ANON':$('name').value,!local);
+    }}
     return;
   }
   if(key==='Tab')return;
@@ -328,6 +336,13 @@ document.addEventListener('keydown',e=>{
   }
   if(modal||mode==='home'){
     if(key==='Escape'&&modal){e.preventDefault();close();return;}
+    if(modal==='scores'&&['g','l'].includes(key)){action(key==='g'?'global':'local');return;}
+    if(modal==='scores'&&['ArrowUp','ArrowDown','PageDown','PageUp'].includes(key)){
+      e.preventDefault();
+      const scroll=$('boardScroll');
+      scroll.scrollTop+=(key.endsWith('Up')?-1:1)*(key.startsWith('Page')?scroll.clientHeight*.85:44);
+      return;
+    }
     if(modal==='scores'&&['ArrowLeft','ArrowRight','a','d'].includes(key)){action(boardKind==='score'?'cleared':'score');return;}
     if(key==='r'&&(!modal||modal==='summary'||modal==='pause')){action(modal==='pause'?'resume':'play');return;}
     if(key==='q'&&modal==='summary'){home();return;}

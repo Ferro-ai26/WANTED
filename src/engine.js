@@ -665,7 +665,7 @@ class Run{
 }
 function sort(board,rows){
   const a=board==='score'?'score':'cleared', b=a==='score'?'cleared':'score';
-  return rows.filter(row=>row[a]>0).sort((x,y)=>y[a]-x[a]||y[b]-x[b]||x.frames-y.frames||y.kills-x.kills).slice(0,10);
+  return rows.filter(row=>row[a]>0).sort((x,y)=>y[a]-x[a]||y[b]-x[b]||x.frames-y.frames||y.kills-x.kills).slice(0,20);
 }
 function fixedTick(state,dt,tick){
   state.rem+=min(.25,max(0,dt))*HZ;

@@ -1,10 +1,21 @@
-# WANTED 3.3 — Neon Night
+# WANTED 3.4 — Neon Night
 
 **[Play WANTED in a desktop browser](https://ferro-ai26.github.io/WANTED/)**
 
 Drive a neon taxi through six districts, dodge patrols, and choose between the getaway and one last haul. Starting at level 26, Downtown burns for as long as you can keep driving.
 
 For offline play, download the root `index.html` and open it directly in your browser. The game embeds the music, effects, graphics and code. It works offline. The two leaderboards save in the browser's local storage when available. Keep using the same browser profile and file location for the most reliable access to scores. A different download location can have a separate set of local scores.
+
+## Top 20 leaderboards
+
+The [3.3 release](https://github.com/Ferro-ai26/WANTED/tree/v3.3.0) uses browser records. This 3.4 branch adds global competition. The global option appears only on the official Pages site after [Supabase setup](supabase/README.md). Existing browser records stay local. The offline and playtest files never connect to Supabase.
+
+- **High Scores** ranks by points, then completed levels. **Most Wanted** ranks by completed levels, then points. Clear at least one level to enter Most Wanted. Both boards break further ties by shortest driving time, most takedowns and earliest result.
+- Choose **Save & share** at the end of a normal run to compete using a nickname. Your two personal bests can come from different runs. Each record keeps the name you entered for that run. Your identity is tied to your browser profile. Clearing site data or closing a private session can remove access to that driver. Names are public and can be used by more than one player.
+- Choose **Save locally only** to keep your run in this browser. Esc saves locally as ANON. If the network drops during sharing, use **Retry** on the results screen before starting another run. Local scores still work.
+- In **Leaderboards**, use Left and Right to switch rankings, G and L for global and local, and Up, Down or Page keys to scroll. Your own global rank appears below the table even outside the Top 20. Reselect Global to refresh.
+
+[Preview the global leaderboard with sample scores](docs/leaderboards-example.jpg)
 
 ## Driving
 
@@ -86,7 +97,18 @@ For a quick test, select **26** and **Maxed**, then open the garage. Select Get 
 
 ## Source and checks
 
-From the repository root, run `node src/build.cjs` to rebuild the standalone Pages file. Pages serves the repository root on `main`. Run the following commands with recent Node.js for a separate testing build and checks. The five browser scripts use Playwright with Chromium installed. All other scripts have no third-party dependencies.
+From the repository root, run `node src/build.cjs` to rebuild the standalone Pages file. Pages serves the repository root on `main`. The browser scripts use Playwright with Chromium. The database tests use an isolated PostgreSQL instance through PGlite. Run these commands in the repository root with Node.js 22 or newer to prepare and check the release.
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run build
+npm test
+npm run test:browser
+node src/public-test.cjs
+```
+
+To check the testing edition and gameplay, run the following from the root.
 
 ```sh
 cd src
@@ -108,4 +130,4 @@ node collision-browser.cjs
 
 The map checks generate 3,965 sections across 1,000 levels twice. Balance checks include full sweeps, backtracking and cash progression. The route simulation gives repeatable estimates of driving times. The Inferno checks cover shop prices and eligibility, consumable lifetimes, exact restoration of the current section, and score entry after each arrest choice. The browser tests use offline contexts and scripted scenarios to exercise upgrades, effects, transitions, controls and score isolation.
 
-Run `node src/public-test.cjs` from the root to check the public build with Playwright. The [original release](https://github.com/Ferro-ai26/WANTED/tree/original-pages-7eaa94a) is preserved in Git.
+The [original release](https://github.com/Ferro-ai26/WANTED/tree/original-pages-7eaa94a) is preserved in Git.
