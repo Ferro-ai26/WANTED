@@ -1,10 +1,10 @@
-# Enabling the WANTED leaderboards
+# WANTED leaderboard service
 
-The public 3.3 release works on GitHub Pages without a server. Keep it published until the shared service passes the checks below. The release file contains only the game, a public project reference and a publishable key. Supabase handles anonymous sign-in and stores the results.
+GitHub Pages serves WANTED 3.4 from the root of `main`. Supabase handles anonymous sign-in and stores shared results. The browser needs only a project reference and a publishable key. Keep the last working version live until the checks below pass for a new release.
 
 ## Connect the restored WANTED project
 
-The original [WANTED project](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne) is already configured in this branch with its publishable key. The migration leaves legacy scores untouched.
+The original [WANTED project](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne) is configured in `src/leaderboard.json` with its publishable key. The migration leaves legacy scores untouched.
 
 1. In [Sign In / Providers](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne/auth/providers), enable **Allow anonymous sign-ins** and save. Allow new users and keep the Data API enabled for the public schema. Leave `wanted_private` out of the exposed schemas. [Anonymous users](https://supabase.com/docs/guides/auth/auth-anonymous) have the authenticated role, so check existing permissions first if the project hosts anything else.
 2. Copy [the complete setup SQL](migrations/202612130001_wanted.sql) into a new query in the [SQL Editor](https://supabase.com/dashboard/project/sqwehxefqziwzuynknne/sql/new) and select **Run**. It installs the private tables and two public functions in a transaction. It can be applied again safely. Keep the schema and functions owned by the administrator that ran the migration.
@@ -13,7 +13,7 @@ If the key changes or the game moves to a different project, copy the project re
 
 ## Check and release
 
-Run the following in the repository root on the leaderboard branch, with Node.js 22 or newer.
+Run the following in the repository root with Node.js 22 or newer.
 
 ```sh
 npm ci

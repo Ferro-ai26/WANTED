@@ -8,7 +8,7 @@ For offline play, download the root `index.html` and open it directly in your br
 
 ## Top 20 leaderboards
 
-The [3.3 release](https://github.com/Ferro-ai26/WANTED/tree/v3.3.0) uses browser records. This 3.4 branch adds global competition. The global option appears only on the official Pages site after [Supabase setup](supabase/README.md). Existing browser records stay local. The offline and playtest files never connect to Supabase.
+On the [official game site](https://ferro-ai26.github.io/WANTED/), open **Leaderboards** to see the global Top 20. Anyone can browse the boards without signing in. Sharing a run creates an anonymous driver profile in this browser. Scores from [3.3](https://github.com/Ferro-ai26/WANTED/tree/v3.3.0) stay local. The offline and playtest files never connect to Supabase.
 
 - **High Scores** ranks by points, then completed levels. **Most Wanted** ranks by completed levels, then points. Clear at least one level to enter Most Wanted. Both boards break further ties by shortest driving time, most takedowns and earliest result.
 - Choose **Save & share** at the end of a normal run to compete using a nickname. Your two personal bests can come from different runs. Each record keeps the name you entered for that run. Your identity is tied to your browser profile. Clearing site data or closing a private session can remove access to that driver. Names are public and can be used by more than one player.
@@ -130,4 +130,4 @@ node collision-browser.cjs
 
 The map checks generate 3,965 sections across 1,000 levels twice. Balance checks include full sweeps, backtracking and cash progression. The route simulation gives repeatable estimates of driving times. The Inferno checks cover shop prices and eligibility, consumable lifetimes, exact restoration of the current section, and score entry after each arrest choice. The browser tests use offline contexts and scripted scenarios to exercise upgrades, effects, transitions, controls and score isolation.
 
-The [original release](https://github.com/Ferro-ai26/WANTED/tree/original-pages-7eaa94a) is preserved in Git.
+See [Leaderboard setup and release checks](supabase/README.md) for the shared service. The [original release](https://github.com/Ferro-ai26/WANTED/tree/original-pages-7eaa94a) is preserved in Git.
